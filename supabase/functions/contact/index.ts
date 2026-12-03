@@ -17,6 +17,7 @@ import nodemailer from "npm:nodemailer@6.9.16";
 
 const DEFAULT_ORIGINS = [
   "https://contacto.chargergogo.com.mx",
+  "http://contacto.chargergogo.com.mx", // until GitHub Pages enforces HTTPS (then http redirects)
   "https://chargergogo.com.mx",
   "https://www.chargergogo.com.mx",
 ];
