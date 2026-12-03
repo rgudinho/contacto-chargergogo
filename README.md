@@ -20,17 +20,19 @@ Visitor ──▶ contacto.chargergogo.com.mx (GitHub Pages, docs/index.html)
 
 ## 1. Supabase
 
+Project: **ChargerGoGo MX** (`esqmnfokitsyjolkzmdi`). Endpoint: `https://esqmnfokitsyjolkzmdi.supabase.co/functions/v1/contact`
+
 1. Apply the migration and deploy the `contact` function with **Verify JWT off** (it's a public form; the function does its own validation, honeypot, and per-IP rate limiting).
 2. In **Project Settings → Edge Functions → Secrets**, add:
 
-   | Secret | Example |
+   | Secret | Value |
    |---|---|
-   | `SMTP_HOST` | `mail.privateemail.com` (Namecheap) / `smtp.gmail.com` |
-   | `SMTP_PORT` | `465` — Supabase blocks 25 and 587 |
-   | `SMTP_USER` | the SMTP login |
-   | `SMTP_PASS` | password / Gmail app password |
-   | `MAIL_FROM` | `ChargerGoGo Web <no-reply@chargergogo.com.mx>` (must be a sender your SMTP account may use) |
-   | `MAIL_TO` | `contacto@chargergogo.com.mx` |
+   | `SMTP_USER` | SMTP2GO SMTP username |
+   | `SMTP_PASS` | SMTP2GO SMTP password |
+   | `SMTP_HOST` | optional, default `mail.smtp2go.com` |
+   | `SMTP_PORT` | optional, default `465` (Supabase blocks 25 and 587) |
+   | `MAIL_FROM` | optional, default `ChargerGoGo Web <no-reply@chargergogo.com.mx>` (domain must be verified in SMTP2GO) |
+   | `MAIL_TO` | optional, default `contacto@chargergogo.com.mx` |
 
 3. Put the function URL (`https://<project-ref>.supabase.co/functions/v1/contact`) in `ENDPOINT` in `docs/index.html`.
 
