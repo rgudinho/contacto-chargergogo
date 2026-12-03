@@ -27,21 +27,22 @@
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
-      padding: 8px;
+      -webkit-text-size-adjust: 100%;
     }
+    /* The card fills whatever width the iframe gives it; breakpoints below
+       respond to the iframe's own width, not the parent page's. */
     .card {
-      max-width: 640px;
-      margin: 0 auto;
+      width: 100%;
       background: #fff;
       border-radius: 20px;
       padding: 32px;
-      box-shadow: 0 1px 2px rgba(18, 59, 42, .06), 0 8px 24px rgba(18, 59, 42, .08);
     }
     h1 { font-size: 24px; line-height: 1.2; margin: 0 0 6px; font-weight: 700; letter-spacing: -.01em; }
     .lead { margin: 0 0 24px; color: var(--muted); font-size: 15px; line-height: 1.5; }
     form { display: grid; gap: 18px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } .card { padding: 22px; } }
+    .captcha { min-height: 65px; }
+    .captcha:empty { display: none; }
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
     .opt { font-weight: 400; color: var(--muted); }
     input, textarea {
@@ -89,6 +90,29 @@
     }
     .done p { color: var(--muted); margin: 8px 0 0; line-height: 1.5; }
     [hidden] { display: none !important; }
+
+    /* Tablet: iframe 760px wide or less */
+    @media (max-width: 760px) {
+      .card { padding: 24px; border-radius: 16px; }
+      h1 { font-size: 22px; }
+      .lead { margin-bottom: 20px; }
+      form { gap: 16px; }
+      input, textarea { font-size: 16px; } /* prevents iOS zoom on focus */
+    }
+
+    /* Smartphone: iframe 375px wide or less */
+    @media (max-width: 375px) {
+      .card { padding: 18px 16px; border-radius: 14px; }
+      h1 { font-size: 20px; }
+      .lead { font-size: 14px; margin-bottom: 16px; }
+      form { gap: 14px; }
+      .row { grid-template-columns: 1fr; gap: 14px; }
+      label { font-size: 13px; }
+      input, textarea { padding: 11px 12px; }
+      textarea { min-height: 96px; }
+      button { width: 100%; justify-content: center; justify-self: stretch; }
+      .captcha { display: flex; justify-content: center; }
+    }
   </style>
 </head>
 <body>
@@ -127,6 +151,8 @@
           <input id="website" name="website" tabindex="-1" autocomplete="off" />
         </div>
 
+        <div class="captcha" id="captcha"></div>
+
         <button type="submit" id="submit"><span class="spinner" aria-hidden="true"></span><span>Enviar</span></button>
         <p class="msg" id="msg" role="status" aria-live="polite"></p>
         <p class="legal">Usaremos tus datos únicamente para contactarte sobre el programa de socios ChargerGoGo.</p>
@@ -143,6 +169,33 @@
   <script>
     // Supabase Edge Function endpoint (set at deploy time)
     const ENDPOINT = "https://esqmnfokitsyjolkzmdi.supabase.co/functions/v1/contact";
+    // Cloudflare Turnstile site key (public). Empty = captcha off.
+    const TURNSTILE_SITE_KEY = "";
+
+    // --- Captcha -------------------------------------------------------
+    let captchaId = null;
+    const captchaEl = document.getElementById("captcha");
+    function renderCaptcha() {
+      if (!window.turnstile || captchaId !== null) return;
+      // "flexible" fills the row (min 300px); fall back to compact in very narrow iframes
+      const narrow = document.getElementById("lead-form").clientWidth < 300;
+      captchaId = turnstile.render(captchaEl, {
+        sitekey: TURNSTILE_SITE_KEY,
+        language: "es",
+        theme: "light",
+        size: narrow ? "compact" : "flexible",
+        "refresh-expired": "auto",
+      });
+    }
+    window.onTurnstileLoad = renderCaptcha;
+    if (TURNSTILE_SITE_KEY) {
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+      s.async = true; s.defer = true;
+      document.head.appendChild(s);
+    }
+    const captchaToken = () => (captchaId !== null ? turnstile.getResponse(captchaId) : "");
+    const resetCaptcha = () => { if (captchaId !== null) turnstile.reset(captchaId); };
 
     const form = document.getElementById("lead-form");
     const msg = document.getElementById("msg");
@@ -193,6 +246,15 @@
       const { ok, first } = validate(d);
       if (!ok) { first?.focus(); return; }
 
+      if (TURNSTILE_SITE_KEY) {
+        d.captcha = captchaToken();
+        if (!d.captcha) {
+          msg.textContent = "Completa la verificación antes de enviar.";
+          msg.classList.add("err");
+          return;
+        }
+      }
+
       btn.disabled = true;
       try {
         const res = await fetch(ENDPOINT, {
@@ -207,6 +269,7 @@
       } catch (err) {
         msg.textContent = (err && err.message) || "Ocurrió un error. Intenta de nuevo o escríbenos a contacto@chargergogo.com.mx";
         msg.classList.add("err");
+        resetCaptcha(); // tokens are single-use
       } finally {
         btn.disabled = false;
       }

@@ -8,6 +8,7 @@
 //   SMTP_PASS   SMTP2GO SMTP password
 //   MAIL_FROM   e.g. "ChargerGoGo Web <no-reply@chargergogo.com.mx>" (must be allowed by the SMTP account)
 //   MAIL_TO     contacto@chargergogo.com.mx (comma-separated for several)
+//   TURNSTILE_SECRET (optional) Cloudflare Turnstile secret; when set, a valid captcha token is required
 //   ALLOWED_ORIGINS (optional) comma-separated; defaults below
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.
 
@@ -60,6 +61,25 @@ const esc = (s: string) =>
 async function sha256(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function verifyCaptcha(token: string, ip: string): Promise<boolean> {
+  const secret = Deno.env.get("TURNSTILE_SECRET");
+  if (!secret) return true; // captcha not enabled yet
+  if (!token) return false;
+  const form = new FormData();
+  form.append("secret", secret);
+  form.append("response", token);
+  if (ip) form.append("remoteip", ip);
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+    const out = await res.json();
+    if (!out.success) console.warn("turnstile rejected", out["error-codes"]);
+    return out.success === true;
+  } catch (e) {
+    console.error("turnstile verify failed", e);
+    return false;
+  }
 }
 
 async function sendEmail(lead: { id: number; name: string; email: string | null; phone: string | null; business: string; created_at: string }) {
@@ -145,6 +165,11 @@ Deno.serve(async (req) => {
   if (business.length < 5) return json({ error: "Cuéntanos un poco sobre tu negocio." }, 422, origin);
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+
+  if (!(await verifyCaptcha(str(body.captcha, 4096), ip))) {
+    return json({ error: "No pudimos verificar que no eres un robot. Intenta de nuevo." }, 403, origin);
+  }
+
   const ip_hash = ip ? await sha256(`cgg:${ip}`) : null;
 
   if (ip_hash) {
