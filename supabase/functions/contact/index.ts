@@ -2,10 +2,10 @@
 // stores the lead in public.leads and emails a notification via SMTP.
 //
 // Secrets (set in Supabase → Edge Functions → Secrets):
-//   SMTP_HOST   e.g. mail.privateemail.com / smtp.gmail.com
-//   SMTP_PORT   465 (Supabase blocks outbound 25 and 587)
-//   SMTP_USER   SMTP login
-//   SMTP_PASS   SMTP password / app password
+//   SMTP_HOST   optional, defaults to mail.smtp2go.com (SMTP2GO)
+//   SMTP_PORT   optional, defaults to 465 (Supabase blocks outbound 25 and 587)
+//   SMTP_USER   SMTP2GO SMTP username
+//   SMTP_PASS   SMTP2GO SMTP password
 //   MAIL_FROM   e.g. "ChargerGoGo Web <no-reply@chargergogo.com.mx>" (must be allowed by the SMTP account)
 //   MAIL_TO     contacto@chargergogo.com.mx (comma-separated for several)
 //   ALLOWED_ORIGINS (optional) comma-separated; defaults below
@@ -63,13 +63,13 @@ async function sha256(s: string) {
 }
 
 async function sendEmail(lead: { id: number; name: string; email: string | null; phone: string | null; business: string; created_at: string }) {
-  const host = Deno.env.get("SMTP_HOST");
+  const host = Deno.env.get("SMTP_HOST") || "mail.smtp2go.com";
   const user = Deno.env.get("SMTP_USER");
   const pass = Deno.env.get("SMTP_PASS");
-  const to = Deno.env.get("MAIL_TO") ?? "contacto@chargergogo.com.mx";
-  if (!host || !user || !pass) throw new Error("SMTP secrets not configured");
-  const port = Number(Deno.env.get("SMTP_PORT") ?? 465);
-  const from = Deno.env.get("MAIL_FROM") ?? user;
+  const to = Deno.env.get("MAIL_TO") || "contacto@chargergogo.com.mx";
+  if (!user || !pass) throw new Error("SMTP secrets not configured");
+  const port = Number(Deno.env.get("SMTP_PORT") || 465);
+  const from = Deno.env.get("MAIL_FROM") || "ChargerGoGo Web <no-reply@chargergogo.com.mx>";
 
   const transporter = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
 
