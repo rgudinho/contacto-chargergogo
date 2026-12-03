@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiero ser socio · ChargerGoGo MX</title>
+  <meta name="description" content="Únete a la red de socios ChargerGoGo en Baja California." />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #123b2a;
+      --ink-2: #456150;
+      --muted: #5c6b61;
+      --line: #d1ddcf;
+      --bg: #f7f9f3;
+      --lime: #b7e74d;
+      --leaf: #427525;
+      --error: #b3261e;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: transparent; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      padding: 8px;
+    }
+    .card {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 1px 2px rgba(18, 59, 42, .06), 0 8px 24px rgba(18, 59, 42, .08);
+    }
+    h1 { font-size: 24px; line-height: 1.2; margin: 0 0 6px; font-weight: 700; letter-spacing: -.01em; }
+    .lead { margin: 0 0 24px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    form { display: grid; gap: 18px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } .card { padding: 22px; } }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .opt { font-weight: 400; color: var(--muted); }
+    input, textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.45; }
+    input::placeholder, textarea::placeholder { color: #8a978e; }
+    input:focus, textarea:focus {
+      outline: none; background: #fff; border-color: var(--leaf);
+      box-shadow: 0 0 0 3px rgba(183, 231, 77, .55);
+    }
+    [aria-invalid="true"] { border-color: var(--error); }
+    .hint { font-size: 13px; color: var(--muted); margin: -8px 0 0; }
+    .hint.err, .msg.err { color: var(--error); }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    button {
+      font: inherit; font-weight: 600; font-size: 16px;
+      color: var(--ink); background: var(--lime);
+      border: 0; border-radius: 999px; padding: 14px 28px;
+      cursor: pointer; justify-self: start;
+      display: inline-flex; align-items: center; gap: 10px;
+      transition: transform .05s, filter .15s;
+    }
+    button:hover { filter: brightness(.96); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .6; cursor: progress; }
+    .spinner { width: 16px; height: 16px; border: 2px solid var(--ink); border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+    button:disabled .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .msg { font-size: 14px; margin: 0; }
+    .msg:empty { display: none; }
+    .legal { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5; }
+    .done { text-align: center; padding: 24px 0 8px; }
+    .done .check {
+      width: 56px; height: 56px; border-radius: 50%; background: var(--lime);
+      display: grid; place-items: center; margin: 0 auto 16px; font-size: 28px; font-weight: 700;
+    }
+    .done p { color: var(--muted); margin: 8px 0 0; line-height: 1.5; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <section id="form-view">
+      <h1>Quiero ser socio</h1>
+      <p class="lead">Déjanos tus datos y te contactamos para platicar sobre tu establecimiento.</p>
+
+      <form id="lead-form" novalidate>
+        <div>
+          <label for="name">Nombre</label>
+          <input id="name" name="name" autocomplete="name" maxlength="120" required placeholder="Tu nombre completo" />
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="email">Correo <span class="opt">(opcional)</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="tu@correo.com" />
+          </div>
+          <div>
+            <label for="phone">Teléfono / WhatsApp <span class="opt">(opcional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="664 123 4567" />
+          </div>
+        </div>
+        <p class="hint" id="contact-hint">Comparte al menos un medio de contacto.</p>
+
+        <div>
+          <label for="business">Información del negocio</label>
+          <textarea id="business" name="business" maxlength="2000" required
+            placeholder="Nombre del negocio, ubicación (ciudad / colonia), tipo de establecimiento, afluencia aproximada…"></textarea>
+        </div>
+
+        <!-- Honeypot: humans never see or fill this -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Sitio web</label>
+          <input id="website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button type="submit" id="submit"><span class="spinner" aria-hidden="true"></span><span>Enviar</span></button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+        <p class="legal">Usaremos tus datos únicamente para contactarte sobre el programa de socios ChargerGoGo.</p>
+      </form>
+    </section>
+
+    <section id="done-view" class="done" hidden>
+      <div class="check" aria-hidden="true">✓</div>
+      <h1>¡Gracias!</h1>
+      <p>Recibimos tu información. Nuestro equipo te contactará muy pronto.</p>
+    </section>
+  </main>
+
+  <script>
+    // Supabase Edge Function endpoint (set at deploy time)
+    const ENDPOINT = "__ENDPOINT__";
+
+    const form = document.getElementById("lead-form");
+    const msg = document.getElementById("msg");
+    const btn = document.getElementById("submit");
+    const hint = document.getElementById("contact-hint");
+    const startedAt = Date.now();
+
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const digits = (s) => s.replace(/\D/g, "");
+
+    function setInvalid(el, bad) { el.setAttribute("aria-invalid", bad ? "true" : "false"); }
+
+    function validate(d) {
+      let ok = true, first = null;
+      const mark = (id, bad) => { const el = form.elements[id]; setInvalid(el, bad); if (bad) { ok = false; first ??= el; } };
+      mark("name", d.name.length < 2);
+      const emailBad = d.email && !EMAIL_RE.test(d.email);
+      const phoneBad = d.phone && digits(d.phone).length < 7;
+      const none = !d.email && !d.phone;
+      mark("email", emailBad || none);
+      mark("phone", phoneBad || none);
+      hint.classList.toggle("err", none || emailBad || phoneBad);
+      hint.textContent = none ? "Comparte al menos un correo o teléfono."
+        : emailBad ? "Revisa el formato del correo."
+        : phoneBad ? "Revisa el número de teléfono."
+        : "Comparte al menos un medio de contacto.";
+      mark("business", d.business.length < 5);
+      return { ok, first };
+    }
+
+    // Tell a parent page our height (useful if the embed supports auto-resize)
+    function postHeight() {
+      try { parent.postMessage({ type: "cgg-form-height", height: document.documentElement.scrollHeight }, "*"); } catch {}
+    }
+    new ResizeObserver(postHeight).observe(document.body);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = ""; msg.classList.remove("err");
+      const d = {
+        name: form.elements.name.value.trim(),
+        email: form.elements.email.value.trim(),
+        phone: form.elements.phone.value.trim(),
+        business: form.elements.business.value.trim(),
+        website: form.elements.website.value,
+        elapsed_ms: Date.now() - startedAt,
+      };
+      const { ok, first } = validate(d);
+      if (!ok) { first?.focus(); return; }
+
+      btn.disabled = true;
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(d),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || "No pudimos enviar tu información.");
+        document.getElementById("form-view").hidden = true;
+        document.getElementById("done-view").hidden = false;
+      } catch (err) {
+        msg.textContent = (err && err.message) || "Ocurrió un error. Intenta de nuevo o escríbenos a contacto@chargergogo.com.mx";
+        msg.classList.add("err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Clear error state as the user types
+    form.addEventListener("input", (e) => { if (e.target.getAttribute("aria-invalid") === "true") setInvalid(e.target, false); });
+  </script>
+</body>
+</html>
